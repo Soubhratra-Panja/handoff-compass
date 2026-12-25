@@ -1,0 +1,11 @@
+{
+  "date": "2026-07-07",
+  "duration": 60,
+  "step": 15,
+  "limit": 4,
+  "people": [
+    { "name": "Maya", "zone": "America/New_York", "hours": ["09:00", "17:00"] },
+    { "name": "Ellis", "zone": "Europe/London", "hours": ["09:00", "17:00"] },
+    { "name": "Anika", "zone": "Asia/Kolkata", "hours": ["09:30", "18:00"] }
+  ]
+}
