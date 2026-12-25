@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { findSlots } from './handoff.mjs';
+import { findSlots, planRotation } from './handoff.mjs';
 
 test('shares the burden when there is no fully in-hours slot', () => {
   const [best] = findSlots({
@@ -41,4 +41,25 @@ test('rejects rolled-over dates and invalid time zones', () => {
     date: '2026-07-07',
     people: [{ name: 'A', zone: 'Planet/Mars', hours: ['08:00', '16:00'] }],
   }), /invalid time zone/);
+});
+
+test('alternates early and late teams even when the single-day limit is one', () => {
+  const weeks = planRotation({
+    date: '2026-07-07', duration: 60, step: 60, limit: 1,
+    people: [
+      { name: 'Sam', zone: 'UTC', hours: ['08:00', '09:00'] },
+      { name: 'Sam', zone: 'UTC', hours: ['15:00', '16:00'] },
+    ],
+  }, 4);
+  assert.deepEqual(weeks.map(slot => slot.utcStart.slice(11, 16)), ['08:00', '15:00', '08:00', '15:00']);
+  assert.deepEqual(weeks[3].participants.map(p => p.cumulativeMinutes), [120, 120]);
+});
+
+test('weekly scheduling recalculates local hours after a daylight saving transition', () => {
+  const config = {
+    date: '2026-03-02', duration: 60,
+    people: [{ name: 'East', zone: 'America/New_York', hours: ['09:00', '10:00'] }],
+  };
+  assert.deepEqual(planRotation(config, 2).map(s => s.utcStart.slice(11, 16)), ['14:00', '13:00']);
+  assert.throws(() => planRotation(config, 27), /weeks/);
 });

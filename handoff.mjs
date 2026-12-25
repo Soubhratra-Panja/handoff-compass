@@ -112,16 +112,52 @@ export function findSlots(config) {
     a.utcStart.localeCompare(b.utcStart)).slice(0, limit);
 }
 
+// Choose one slot per UTC week. Ties retain the single-meeting ordering.
+export function planRotation(config, weeks) {
+  if (!Number.isInteger(weeks) || weeks < 1 || weeks > 26) {
+    throw new Error('weeks must be an integer from 1 to 26');
+  }
+  const first = utcDate(config?.date);
+  const totals = [];
+  const meetings = [];
+  for (let week = 0; week < weeks; week++) {
+    const date = new Date(first + week * 7 * 1440 * MINUTE).toISOString().slice(0, 10);
+    const slots = findSlots({ ...config, date, limit: 1440 });
+    let best;
+    let bestScore;
+    for (const slot of slots) {
+      const score = slot.participants.map((p, i) => (totals[i] ?? 0) + p.outsideMinutes);
+      score.sort((a, b) => b - a);
+      const difference = bestScore && score.findIndex((value, i) => value !== bestScore[i]);
+      if (!bestScore || (difference >= 0 && score[difference] < bestScore[difference])) {
+        bestScore = score;
+        best = slot;
+      }
+    }
+    best.participants.forEach((person, i) => {
+      totals[i] = (totals[i] ?? 0) + person.outsideMinutes;
+      person.cumulativeMinutes = totals[i];
+    });
+    meetings.push(best);
+  }
+  return meetings;
+}
+
 function main(args) {
+  const usage = 'node handoff.mjs <config.json> [--weeks N] [--json]';
   if (args.length === 1 && ['--help', '-h'].includes(args[0])) {
-    console.log('Usage: node handoff.mjs <config.json> [--json]');
+    console.log('Usage: ' + usage);
     return;
   }
-  if (!args[0] || args.length > 2 || (args.length === 2 && args[1] !== '--json')) {
-    throw new Error('usage: node handoff.mjs <config.json> [--json]');
+  const json = args.at(-1) === '--json';
+  if (json) args.pop();
+  const rotate = args[1] === '--weeks' && args.length === 3;
+  if (!args[0] || (args.length !== 1 && !rotate)) {
+    throw new Error('usage: ' + usage);
   }
-  const slots = findSlots(JSON.parse(readFileSync(args[0], 'utf8').replace(/^\uFEFF/, '')));
-  if (args.includes('--json')) {
+  const config = JSON.parse(readFileSync(args[0], 'utf8').replace(/^\uFEFF/, ''));
+  const slots = rotate ? planRotation(config, Number(args[2])) : findSlots(config);
+  if (json) {
     console.log(JSON.stringify(slots, null, 2));
     return;
   }
@@ -132,8 +168,10 @@ function main(args) {
       '–' + endClock + ' UTC  |  outside work: ' +
       slot.worst + ' min max per person, ' + slot.total + ' min total');
     for (const person of slot.participants) {
+      const running = rotate ? ', ' + person.cumulativeMinutes + ' min cumulative' : '';
       console.log('  ' + person.name + ' (' + person.zone + '): ' +
-        person.localStart + ' → ' + person.localEnd + '  (' + person.outsideMinutes + ' min outside work)');
+        person.localStart + ' → ' + person.localEnd + '  (' + person.outsideMinutes +
+        ' min outside work' + running + ')');
     }
     console.log();
   }
