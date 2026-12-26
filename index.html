@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Handoff Compass · Team meeting planner</title>
+    <meta
+      name="description"
+      content="Find meeting times for a distributed team and share early mornings and late nights over multiple weeks."
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <nav>
+        <strong
+          ><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="10" fill="#3659dd" />
+            <path d="M7 25 12 12 25 7 20 20Z" fill="#97e5ff" />
+            <path d="M12 12 25 7 20 20Z" fill="white" />
+            <circle cx="16" cy="16" r="2" fill="#192044" />
+          </svg>
+          Handoff Compass</strong
+        >
+        <button id="reset" class="plain">Reset example</button
+        ><a href="https://github.com/Soubhratra-Panja/handoff-compass">GitHub ↗</a>
+      </nav>
+    </header>
+    <main>
+      <section class="title">
+        <div>
+          <h1>Meeting planner</h1>
+          <p>Compare local hours and share the early starts and late finishes.</p>
+        </div>
+        <button id="export" class="primary">↓ &nbsp; Save calendar</button>
+      </section>
+      <form id="settings">
+        <label
+          >Meeting date · UTC<input
+            type="date"
+            id="date"
+            required
+            min="1970-01-01"
+            max="2099-12-31"
+        /></label>
+        <label
+          >Duration<select id="duration">
+            <option value="15">15 minutes</option>
+            <option value="30">30 minutes</option>
+            <option value="45">45 minutes</option>
+            <option value="60" selected>1 hour</option>
+            <option value="90">1½ hours</option>
+            <option value="120">2 hours</option>
+          </select></label
+        >
+        <label
+          >Time steps<select id="step">
+            <option value="15">15 minutes</option>
+            <option value="30">30 minutes</option>
+            <option value="60">1 hour</option>
+          </select></label
+        >
+        <label
+          >Schedule<select id="weeks">
+            <option value="1">One meeting</option>
+            <option value="2">2 weeks</option>
+            <option value="4">4 weeks</option>
+            <option value="8">8 weeks</option>
+          </select></label
+        >
+      </form>
+      <p id="error" role="alert" hidden></p>
+      <div class="layout" id="result">
+        <section class="panel">
+          <div class="hero">
+            <div>
+              <span id="selection">Best match</span><strong id="time"></strong
+              ><span id="when"></span>
+            </div>
+            <div class="cost">
+              <b id="worst"></b><span>Most outside work<br />per person</span>
+            </div>
+          </div>
+          <div class="team">
+            <div class="row">
+              <h2>Team availability</h2>
+              <button id="add">＋ Add person</button>
+            </div>
+            <div class="legend">
+              <span>Working hours</span><span>Meeting</span><span>Outside work</span>
+            </div>
+            <div class="axis">
+              <div></div>
+              <div class="scale">
+                <span>00</span><span>06</span><span>12</span><span>18</span><span>24</span>
+              </div>
+              <small>UTC</small>
+            </div>
+            <div id="rows"></div>
+            <label class="slide" for="manual"
+              >Explore start times <output id="readout"></output
+            ></label>
+            <input type="range" id="manual" min="0" aria-label="Start time in UTC" />
+            <p class="note" id="hint">
+              Select a teammate to edit their time zone and work schedule.
+            </p>
+          </div>
+        </section>
+        <aside class="panel">
+          <h2 id="list-label">Ranked times</h2>
+          <p id="detail"></p>
+          <div id="options"></div>
+          <p id="explain" class="note"></p>
+        </aside>
+      </div>
+      <footer>
+        Times use your device’s time zone data. Only the selected UTC day is searched. All
+        calculations stay in your browser.
+      </footer>
+    </main>
+    <dialog id="person">
+      <form id="person-form">
+        <div class="row">
+          <h2 id="action">Edit teammate</h2>
+          <button type="button" id="cancel" aria-label="Close">×</button>
+        </div>
+        <label>Name<input id="name" maxlength="40" required /></label>
+        <label
+          >Time zone<input
+            id="zone"
+            list="zones"
+            required
+            placeholder="Asia/Kolkata"
+            autocomplete="off" /></label
+        ><datalist id="zones"></datalist>
+        <div class="hours">
+          <label>From<input type="time" id="start" required /></label
+          ><label>Until<input type="time" id="end" required /></label>
+        </div>
+        <fieldset>
+          <legend>Local workdays</legend>
+          <div id="days"></div>
+        </fieldset>
+        <p id="problem" role="alert"></p>
+        <div class="row">
+          <button type="button" id="remove">Remove</button
+          ><button class="primary">Save teammate</button>
+        </div>
+      </form>
+    </dialog>
+    <script src="planner.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

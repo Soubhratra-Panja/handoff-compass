@@ -63,3 +63,13 @@ test('weekly scheduling recalculates local hours after a daylight saving transit
   assert.deepEqual(planRotation(config, 2).map(s => s.utcStart.slice(11, 16)), ['14:00', '13:00']);
   assert.throws(() => planRotation(config, 27), /weeks/);
 });
+
+test('timeline draws availability across the UTC date boundary without changing scores', () => {
+  const config = {
+    date: '2026-07-07', duration: 30,
+    people: [{name: 'Night', zone: 'Asia/Tokyo', hours: ['08:00','17:00']}],
+  };
+  const bands = [];
+  assert.deepEqual(findSlots(config, bands), findSlots(config));
+  assert.deepEqual(bands, [[[0, 480], [1380, 1440]]]);
+});

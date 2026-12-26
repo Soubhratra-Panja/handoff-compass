@@ -1,5 +1,11 @@
 # Handoff Compass
 
+[**Choose a meeting time →**](https://soubhratra-panja.github.io/handoff-compass/)
+
+[![Choose a meeting time](interface.jpg)](https://soubhratra-panja.github.io/handoff-compass/)
+
+Open `index.html` in your browser or use the online planner. Choose a UTC date, edit each teammate’s working hours and local weekdays, then compare ranked times. Click a timeline for a custom time. Select a weekly schedule to balance repeated meetings and save all dates as an iCalendar file. The browser and command line share `planner.js`. The browser starts on the next weekday, while `example.json` pins the date for reproducible results.
+
 Find meeting times that share the inconvenience when teammates' working hours barely overlap. Handoff Compass runs locally with Node.js 20 or later and has no package dependencies.
 
 ## Try it
